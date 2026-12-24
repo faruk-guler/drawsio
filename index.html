@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Drawsio - a web-based diagramming app that draws shapes in a hand-drawn (sketchy) style using rough.js">
+    <title>Drawsio v4.0 - farukguler.com</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/toolbar.css">
+    <link rel="stylesheet" href="css/canvas.css">
+    <link rel="stylesheet" href="css/editor.css">
+    <link rel="stylesheet" href="css/dialogs.css">
+    <script src="lib/jspdf.umd.min.js"></script>
+    <script src="lib/rough.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="toolbar">
+            <div class="toolbar-groups">
+                <div class="tool-group" role="group" aria-label="Tools">
+                    <button class="tool-btn active" data-tool="select" title="Select / move (V)" aria-label="Select" aria-pressed="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="rectangle" title="Rectangle (R)" aria-label="Rectangle" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="circle" title="Circle (C)" aria-label="Circle" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="line" title="Line (L)" aria-label="Line" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="triangle" title="Triangle" aria-label="Triangle" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="cylinder" title="Database / cylinder" aria-label="Database or cylinder" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                            <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="cloud" title="Cloud" aria-label="Cloud" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="star" title="Star" aria-label="Star" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                            <path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="person" title="Person" aria-label="Person" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                            <circle cx="12" cy="7" r="4.5"/>
+                            <path d="M3 21c0-5 4-7.5 9-7.5s9 2.5 9 7.5z"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="arrow" title="Arrow (A)" aria-label="Arrow" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14"/>
+                            <path d="M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="pen" title="Freehand pen (P)" aria-label="Freehand pen" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="text" title="Text (T) - click where the label should start" aria-label="Text" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M4 7V5h16v2"/>
+                            <path d="M12 5v14"/>
+                            <path d="M9 19h6"/>
+                        </svg>
+                    </button>
+                    <button class="tool-btn" data-tool="eraser" title="Eraser - removes the whole shape you touch" aria-label="Eraser" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 2L21 7L11 17L6 12L16 2Z" />
+                            <path d="M21 7L16 12" />
+                            <path d="M11 17L6 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="tool-group" role="group" aria-label="Style">
+                    <input type="color" id="strokeColor" value="#000000" title="Stroke color" aria-label="Stroke color">
+                    <input type="color" id="fillColor" value="#ffffff" title="Fill color" aria-label="Fill color">
+                    <button class="action-btn" id="noFillBtn" title="No fill" aria-label="No fill" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke-dasharray="4 3"/>
+                            <path d="M5 19L19 5"/>
+                        </svg>
+                    </button>
+                    <input type="range" id="strokeWidth" min="1" max="10" value="2" step="1" title="Stroke width" aria-label="Stroke width">
+                    <button class="action-btn" id="dashedBtn" title="Dashed line" aria-label="Dashed line" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M2 12h20" stroke-dasharray="5 2.5"/>
+                        </svg>
+                    </button>
+                    <button class="action-btn" id="forwardBtn" title="Bring forward (Page Up)" aria-label="Bring forward" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 15H3V3h12v6"/>
+                            <rect x="9" y="9" width="12" height="12" fill="currentColor"/>
+                        </svg>
+                    </button>
+                    <button class="action-btn" id="backwardBtn" title="Send backward (Page Down)" aria-label="Send backward" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="12" height="12" fill="currentColor"/>
+                            <path d="M15 9h6v12H9v-6"/>
+                        </svg>
+                    </button>
+                    <button class="action-btn" id="bothEndsBtn" title="Arrowheads at both ends" aria-label="Arrowheads at both ends" aria-pressed="false" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 12h18"/>
+                            <path d="M8 7l-5 5 5 5"/>
+                            <path d="M16 7l5 5-5 5"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="tool-group" role="group" aria-label="History and view">
+                    <button class="action-btn" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 7v6h6"/>
+                            <path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"/>
+                        </svg>
+                    </button>
+                    <button class="action-btn" id="redoBtn" title="Redo (Ctrl+Y)" aria-label="Redo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 7v6h-6"/>
+                            <path d="M3 17a9 9 0 019-9 9 9 0 016 2.3l3 2.7"/>
+                        </svg>
+                    </button>
+                    <button class="action-btn" id="resetViewBtn" title="Reset view (Ctrl+0) / fit drawing (Shift+1)" aria-label="Reset or fit view">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M3 9V4h5"/>
+                            <path d="M21 9V4h-5"/>
+                            <path d="M3 15v5h5"/>
+                            <path d="M21 15v5h-5"/>
+                        </svg>
+                    </button>
+                    <button class="action-btn" id="clearBtn" title="Clear canvas" aria-label="Clear canvas">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3,6 5,6 21,6"/>
+                            <path d="M19,6V20a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6m3,0V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="tool-group" role="group" aria-label="Import and export">
+                    <button class="action-btn" id="exportBtn" title="Export (PNG, JPG, SVG, PDF, JSON)" aria-label="Export">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7,10 12,15 17,10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                    </button>
+                    <input type="file" id="importBtn" accept=".json,application/json" hidden>
+                    <button class="action-btn" id="importTriggerBtn" title="Import JSON project" aria-label="Import JSON project">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17,8 12,3 7,8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </button>
+                    <input type="file" id="imageInput" accept="image/*" hidden>
+                    <button class="action-btn" id="imageTriggerBtn" title="Add image" aria-label="Add image">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- The theme toggle belongs to the right-hand cluster with the title: kept out of the
+                 wrapping group container it can never end up as a lone group on a second row. -->
+            <div class="tool-group" role="group" aria-label="Theme and about">
+                <button class="action-btn" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle theme">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="app-title">
+                <img src="logo.svg" width="26" height="26" alt="">
+                <span id="appTitleLabel">Drawsio v4.0</span>
+                <button class="action-btn" id="infoBtn" title="About and shortcuts" aria-label="About and shortcuts">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="canvas-container">
+            <canvas id="canvas" aria-label="Drawing canvas"></canvas>
+            <textarea id="textInput" class="text-input" hidden spellcheck="false" autocomplete="off" aria-label="Text label; Enter saves, Shift+Enter adds a line, Escape cancels"></textarea>
+            <div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
+        </main>
+
+        <div id="exportModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle" hidden>
+            <div class="modal-content">
+                <button type="button" class="close-btn" id="closeExportModal" aria-label="Close export options">&times;</button>
+                <h3 id="exportModalTitle">Export Options</h3>
+                <div class="export-options">
+                    <button class="export-btn" data-format="png">PNG</button>
+                    <button class="export-btn" data-format="jpg">JPG</button>
+                    <button class="export-btn" data-format="svg">SVG</button>
+                    <button class="export-btn" data-format="pdf">PDF</button>
+                    <button class="export-btn" data-format="json">JSON Project</button>
+                </div>
+                <label class="export-note" for="exportScale">
+                    Resolution (PNG, JPG, PDF)
+                    <select id="exportScale">
+                        <option value="1" selected>1x - normal</option>
+                        <option value="2">2x - sharp</option>
+                        <option value="3">3x - very sharp</option>
+                    </select>
+                </label>
+                <label class="export-note" for="exportWholeDrawing">
+                    <input type="checkbox" id="exportWholeDrawing" checked>
+                    Include off-screen parts of the drawing
+                </label>
+            </div>
+        </div>
+
+        <div id="clearModal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="clearModalTitle" aria-describedby="clearModalNote" hidden>
+            <div class="modal-content">
+                <button type="button" class="close-btn" id="closeClearModal" aria-label="Keep the drawing">&times;</button>
+                <h3 id="clearModalTitle">Clear the canvas?</h3>
+                <p id="clearModalNote" class="confirm-note">Every shape (<span id="clearModalCount">0</span>) will be removed. Ctrl+Z brings them back.</p>
+                <div class="export-options">
+                    <button type="button" class="choice-btn" id="cancelClearBtn">Cancel</button>
+                    <button type="button" class="choice-btn danger" id="confirmClearBtn">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="infoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle" hidden>
+            <div class="modal-content">
+                <button type="button" class="close-btn" id="closeInfoModal" aria-label="Close about dialog">&times;</button>
+                <img class="about-logo" src="logo.svg" width="72" height="72" alt="Drawsio logo">
+                <h3 id="infoModalTitle">About</h3>
+                <div class="info-list">
+                    <dl>
+                        <dt>Name:</dt><dd>Drawsio</dd>
+                        <dt>Version:</dt><dd id="aboutVersion">v4.0</dd>
+                        <dt>Author:</dt><dd>faruk-guler</dd>
+                        <dt>Page:</dt><dd>www.farukguler.com</dd>
+                        <dt>License:</dt><dd>GPLv3</dd>
+                    </dl>
+                    <p style="margin-top: 15px;">This is an open-source, web-based drawing application created using the <strong>rough.js</strong> library. It allows you to create diagrams and drawings with a sketchy, hand-drawn look. Your work is kept in this browser automatically; use Export to save a file.</p>
+                    <h4>Shortcuts</h4>
+                    <dl>
+                        <dt>V R C L A P T E</dt><dd>Select, Rectangle, Circle, Line, Arrow, Pen, Text, Eraser</dd>
+                        <dt>Ctrl+Z / Ctrl+Y</dt><dd>Undo / Redo</dd>
+                        <dt>Ctrl while moving</dt><dd>Move freely, without aligning to other shapes</dd>
+                        <dt>Drag on empty canvas</dt><dd>Select every shape inside the frame</dd>
+                        <dt>Shift + click / Ctrl+A</dt><dd>Add or remove a shape / select all</dd>
+                        <dt>Ctrl+C / X / V / D</dt><dd>Copy / Cut / Paste / Duplicate</dd>
+                        <dt>Page Up / Page Down</dt><dd>Bring forward / send backward</dd>
+                        <dt>Delete / Backspace</dt><dd>Remove selected shapes</dd>
+                        <dt>Mouse wheel</dt><dd>Zoom at cursor</dd>
+                        <dt>Shift + mouse wheel</dt><dd>Pan sideways</dd>
+                        <dt>Space or middle/right drag</dt><dd>Pan the canvas</dd>
+                        <dt>Two fingers (touch)</dt><dd>Pinch to zoom, drag to pan</dd>
+                        <dt>Ctrl+0 / Shift+1</dt><dd>Reset view / fit drawing</dd>
+                        <dt>Double click</dt><dd>Write inside a shape, edit text, or add a label on empty canvas</dd>
+                        <dt>Enter / Shift+Enter</dt><dd>Save label / new line inside a label</dd>
+                        <dt>Esc</dt><dd>Deselect / cancel label / close dialog</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="lib/patrick-hand.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/app-core.js"></script>
+    <script src="js/app-interaction.js"></script>
+    <script src="js/app-elements.js"></script>
+    <script src="js/app-text.js"></script>
+    <script src="js/app-render.js"></script>
+    <script src="js/app-history.js"></script>
+    <script src="js/app-storage.js"></script>
+    <script src="js/app-export.js"></script>
+    <script src="js/boot.js"></script>
+</body>
+</html>
